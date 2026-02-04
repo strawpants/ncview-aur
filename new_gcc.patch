@@ -1,0 +1,73 @@
+diff --color -aur ncview-2.1.11/src/interface/set_options.c ncview-2.1.11-patch/src/interface/set_options.c
+--- ncview-2.1.11/src/interface/set_options.c	2024-11-05 17:14:09.000000000 +0100
++++ ncview-2.1.11-patch/src/interface/set_options.c	2026-02-04 09:50:40.821393118 +0100
+@@ -111,7 +111,7 @@
+ void cbsel_up_callback    	( Widget w, XtPointer client_data, XtPointer call_data );
+ void cbsel_down_callback  	( Widget w, XtPointer client_data, XtPointer call_data );
+ void cbsel_bottom_callback	( Widget w, XtPointer client_data, XtPointer call_data );
+-void expose_cbsel_cbar    	();
++void expose_cbsel_cbar( Widget w, XtPointer client_data, XExposeEvent * event, Boolean * continue_to_dispatch );
+ 
+ static void cbsel_cmap_move  	( Cmaplist **pp_cmlist, int src, int dest );
+ static void cmaps_set_current	( Cmaplist *cmlist );
+diff --color -aur ncview-2.1.11/src/interface/x_interface.c ncview-2.1.11-patch/src/interface/x_interface.c
+--- ncview-2.1.11/src/interface/x_interface.c	2024-11-15 19:20:53.000000000 +0100
++++ ncview-2.1.11-patch/src/interface/x_interface.c	2026-02-04 09:46:26.047292504 +0100
+@@ -436,8 +436,9 @@
+ void 	do_set_dataedit_place  (Widget w, XButtonEvent *e, String *p, Cardinal *n );
+ void 	do_set_min_from_curdata(Widget w, XButtonEvent *e, String *p, Cardinal *n );
+ void 	do_set_max_from_curdata(Widget w, XButtonEvent *e, String *p, Cardinal *n );
+-void 	expose_ccontour();
+-void 	expose_colorbar();
++
++void expose_ccontour( Widget w, XtPointer client_data, XExposeEvent *event, Boolean *continue_to_dispatch );
++void expose_colorbar( Widget w, XtPointer client_data, XExposeEvent *event, Boolean *continue_to_dispatch );
+ 
+ void 	testf(Widget w, XButtonEvent *e, String *p, Cardinal *n );
+ 
+@@ -611,7 +612,7 @@
+ /*************************************************************************************************/
+ void x_initialize()
+ {
+-	void	  check_app_res();
++	void check_app_res( AppDataPtr ad ); 
+ 	void 	  track_pointer();
+ 
+ 	static XtActionsRec new_actions[] = {
+diff --color -aur ncview-2.1.11/src/SciPlot.c ncview-2.1.11-patch/src/SciPlot.c
+--- ncview-2.1.11/src/SciPlot.c	2024-11-05 17:14:09.000000000 +0100
++++ ncview-2.1.11-patch/src/SciPlot.c	2026-02-04 09:26:35.504038714 +0100
+@@ -108,22 +108,21 @@
+ */
+ 
+ static void Redisplay();
+-static void Resize();
++static void Resize(SciPlotWidget w); 
+ static Boolean SetValues();
+ static void Initialize();
+ static void Destroy();
+ 
+-static void ComputeAll();
+-static void ComputeAllDimensions();
+-static void DrawAll();
+-static void ItemDrawAll();
+-static void ItemDraw();
+-static void EraseAll();
+-static void FontInit();
+-static int ColorStore();
+-static int FontStore();
+-static int FontnumReplace();
+-
++static void ComputeAll(SciPlotWidget w); 
++static void ComputeAllDimensions(SciPlotWidget w); 
++static void DrawAll(SciPlotWidget w); 
++static void ItemDrawAll(SciPlotWidget w); 
++static void ItemDraw(SciPlotWidget w, SciPlotItem * item); 
++static void EraseAll(SciPlotWidget w); 
++static void FontInit(SciPlotWidget w, SciPlotFont * pf); 
++static int ColorStore(SciPlotWidget w, Pixel color); 
++static int FontStore(SciPlotWidget w, int flag); 
++static int FontnumReplace(SciPlotWidget w, int fontnum, int flag); 
+ 
+ 
+ SciPlotClassRec sciplotClassRec = {

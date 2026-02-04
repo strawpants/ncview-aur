@@ -2,23 +2,25 @@
 
 pkgname=ncview
 pkgver=2.1.11
-pkgrel=1
+pkgrel=2
 pkgdesc="A visual browser for netCDF format files"
 arch=(i686 x86_64)
 url="https://cirrus.ucsd.edu/ncview/"
 license=('GPL3')
 depends=(netcdf udunits netpbm libxaw xorg-fonts-misc)
-source=("https://cirrus.ucsd.edu/~pierce/ncview/${pkgname}-${pkgver}.tar.gz")
-md5sums=('946e351ef6f50dab3d0a52092fe131d7')
+source=("https://cirrus.ucsd.edu/~pierce/ncview/${pkgname}-${pkgver}.tar.gz" "new_gcc.patch")
+md5sums=('946e351ef6f50dab3d0a52092fe131d7'
+         '8fd236c8399077ed7feb6bcb4f88e4ca')
 
 prepare() {
   cd "$srcdir/$pkgname-$pkgver"
   sed -i configure -e 's/libppm/libnetpbm/g'
+  patch -p1 -i $srcdir/new_gcc.patch
 }
 
 build() {
   cd "$srcdir/$pkgname-$pkgver"
-  CFLAGS="$CFLAGS -Wno-incompatible-pointer-types" CC="$(nc-config --cc)" CPPFLAGS="$CFLAGS" ./configure \
+  CFLAGS="$CFLAGS -Wno-incompatible-pointer-types -Wno-old-style-definition" CC="$(nc-config --cc)" CPPFLAGS="$CFLAGS" ./configure \
     --prefix=/usr \
     --with-ppm_incdir=/usr/include/netpbm \
     --with-ppm_libdir=/usr/lib
